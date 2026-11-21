@@ -127,7 +127,6 @@ arena_push(struct Arena* arena, size_t size, size_t align) {
     }
 
     arena->pos = new_pos;
-
     return arena->base + new_pos;
 }
 
