@@ -90,7 +90,7 @@ void*
 arena_push(struct Arena* arena, size_t size, size_t align) {
     size_t aligned;
 
-    if (!align_up(&aligned, arena->pos, align)) {
+    if (align_up(&aligned, arena->pos, align) != ALIGN_OK) {
         return NULL;
     }
 
