@@ -130,7 +130,10 @@ arena_push(struct Arena* arena, size_t size, size_t align) {
     return arena->base + new_pos;
 }
 
-/// 
+/// Restores the arena's position.
+///
+/// `arena` points to the arena.
+/// `size` is the number of bytes to reclaim.
 enum ArenaResult
 arena_pop(struct Arena* arena, size_t size) {
     if (size > arena->pos) {
