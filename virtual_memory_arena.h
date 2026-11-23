@@ -11,13 +11,6 @@
 #include "macros.h"
 #include "align.h"
 
-enum ArenaResult {
-    ARENA_OK = 0,
-    ARENA_ERR_INVALID,
-    ARENA_ERR_OVERFLOW,
-    ARENA_ERR_POP,
-};
-
 struct Arena {
     unsigned char* base;
 
@@ -27,11 +20,11 @@ struct Arena {
     size_t pos;
 };
 
-/// Reserves PROT_NONE virtual memory.
-///
-/// `capacity` is the memory size to reserve in bytes.
-///
-/// Returns a pointer to the reserved memory on success or NULL on failure.
+// Reserves PROT_NONE virtual memory.
+//
+// `capacity` is the memory size to reserve in bytes.
+//
+// Returns a pointer to the reserved memory on success or NULL on failure.
 void*
 reserve_memory(size_t capacity) {
     void* result = mmap(0, capacity, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS,
@@ -44,19 +37,21 @@ reserve_memory(size_t capacity) {
     return result;
 }
 
-/// Initializes an `Arena`.
-///
-/// `arena` points to the arena to initialize.
-/// `capacity` is the amount of memory to reserve, in bytes.
-/// `commit_size` is the amount of memory to commit at a time, in bytes.
-///
-/// Returns an `ArenaResult`.
-enum ArenaResult
+// Initializes an `Arena`.
+//
+// `arena` points to the arena to initialize.
+// `capacity` is the amount of memory to reserve, in bytes.
+// `commit_size` is the amount of memory to commit at a time, in bytes.
+//
+// Returns `true` on success or `false` on error.
+bool
 init_arena(struct Arena* arena, size_t capacity, size_t commit_size) {
+    *arena = (struct Arena){0};
+
     void* base = reserve_memory(capacity);
     if (base == NULL) {
-        fprintf(stderr, "error: init arena");
-        return ARENA_ERR_INVALID;
+        perror("reserve_memory");
+        return false;
     }
 
     arena->base = base;
@@ -65,27 +60,27 @@ init_arena(struct Arena* arena, size_t capacity, size_t commit_size) {
     arena->committed = 0;
     arena->pos = 0;
 
-    return ARENA_OK;
+    return true;
 }
 
-/// Deletes an initialized arena.
-///
-/// Returns `0` on success, or `-1` on failure.
+// Deletes an initialized arena.
+//
+// Returns `0` on success, or `-1` on failure.
 int
 delete_arena(struct Arena* arena) {
     return munmap(arena->base, arena->capacity);
 }
 
-/// Reserves memory in the arena, committing additional memory as needed to
-/// accommodate the requested size. If a commit fails, the arena remains in a
-/// consistent state, updated up to the point immediately preceding the
-/// failure.
-///
-/// `arena` points to the arena.
-/// `size` is the amount of bytes to reserve.
-/// `align` is the required alignment boundary.
-///
-/// Returns a pointer to the reserved memory, or `NULL` on error.
+// Reserves memory in the arena, committing additional memory as needed to
+// accommodate the requested size. If a commit fails, the arena remains in a
+// consistent state, updated up to the point immediately preceding the
+// failure.
+//
+// `arena` points to the arena.
+// `size` is the amount of bytes to reserve.
+// `align` is the required alignment boundary.
+//
+// Returns a pointer to the reserved memory, or `NULL` on error.
 void*
 arena_push(struct Arena* arena, size_t size, size_t align) {
     size_t aligned;
@@ -118,7 +113,7 @@ arena_push(struct Arena* arena, size_t size, size_t align) {
 
             int result = mprotect(arena->base + arena->committed, arena->commit_size, PROT_READ | PROT_WRITE);
             if (result == -1) {
-                perror("error: mprotect");
+                perror("arena_push");
                 return NULL;
             }
 
@@ -130,18 +125,18 @@ arena_push(struct Arena* arena, size_t size, size_t align) {
     return arena->base + new_pos;
 }
 
-/// Restores the arena's position.
-///
-/// `arena` points to the arena.
-/// `size` is the number of bytes to reclaim.
-enum ArenaResult
+// Restores the arena's position.
+//
+// `arena` points to the arena.
+// `size` is the number of bytes to reclaim.
+bool
 arena_pop(struct Arena* arena, size_t size) {
     if (size > arena->pos) {
-        return ARENA_ERR_POP;
+        return false;
     }
 
     arena->pos -= size;
-    return ARENA_OK;
+    return true;
 }
 
 #endif
