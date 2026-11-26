@@ -8,8 +8,7 @@
 #include <sys/mman.h>
 #include <stddef.h>
 
-#include "macros.h"
-#include "align.h"
+#include "utils.h"
 
 struct Arena {
     unsigned char* base;
