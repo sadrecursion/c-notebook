@@ -1,8 +1,11 @@
-#ifndef ALIGN_H
-#define ALIGN_H
+#ifndef UTILS_H
+#define UTILS_H
 
 #include <stdio.h>
 #include <stddef.h>
+
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
 
 bool is_power_of_two(size_t n) {
     return n != 0 && (n & (n - 1)) == 0;
