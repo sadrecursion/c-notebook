@@ -1,5 +1,5 @@
-#ifndef VIRTUAL_MEMORY_ARENA_H
-#define VIRTUAL_MEMORY_ARENA_H
+#ifndef VIRTUAL_MEMORY_ARENA_LINUX_H
+#define VIRTUAL_MEMORY_ARENA_LINUX_H
 
 #include <stdio.h>
 #include <stdlib.h>
